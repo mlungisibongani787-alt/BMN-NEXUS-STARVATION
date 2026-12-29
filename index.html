@@ -115,10 +115,67 @@ button.btn-main:disabled{background:#3a4454;cursor:not-allowed;color:#888}
   .preview-wrapper{height:78vh}
 }
 .app-footer{text-align:center;color:var(--text-dim);font-size:.72rem;padding:22px 8px 8px;letter-spacing:.04em}\n</style>
+<link rel="stylesheet" href="css/app-shell.css">
 </head>
 
 <body>
 <div class="container">
+<div id="nexusApp" class="nexus-app">
+  <aside class="nexus-sidebar" aria-label="Main navigation">
+    <div class="sidebar-brand"><img src="assets/bmn-nexus-logo.webp" alt="BMN NEXUS"><div><b>BMN NEXUS</b><small>STARVATION</small></div></div>
+    <button class="sidebar-new" data-route="create"><span>＋</span> New document</button>
+    <nav id="mainNav">
+      <div class="nav-group"><small>WORKSPACE</small>
+        <button class="nav-link active" data-route="home">⌂ <span>Home</span></button>
+        <button class="nav-link" data-route="recent">◷ <span>Recent files</span></button>
+        <button class="nav-link" data-route="starred">☆ <span>Starred files</span></button>
+        <button class="nav-link" data-route="all-tools">▦ <span>All tools</span></button>
+      </div>
+      <div class="nav-group"><small>CREATE & CONVERT</small>
+        <button class="nav-link" data-route="create">＋ <span>Create PDF</span></button>
+        <button class="nav-link" data-route="combine">▤ <span>Combine files</span></button>
+        <button class="nav-link" data-route="convert">⇄ <span>Convert PDF</span></button>
+        <button class="nav-link" data-route="ocr">▧ <span>Scan & OCR</span></button>
+      </div>
+      <div class="nav-group"><small>EDIT & ORGANIZE</small>
+        <button class="nav-link" data-route="edit">✎ <span>Edit PDF</span></button>
+        <button class="nav-link" data-route="organize">▦ <span>Organize pages</span></button>
+        <button class="nav-link" data-route="watermark">◇ <span>Watermark</span></button>
+        <button class="nav-link" data-route="headers">▤ <span>Headers & footers</span></button>
+        <button class="nav-link" data-route="bates"># <span>Bates numbering</span></button>
+        <button class="nav-link" data-route="comment">▱ <span>Comment</span></button>
+        <button class="nav-link" data-route="forms">▤ <span>Prepare a form</span></button>
+      </div>
+      <div class="nav-group"><small>SIGN</small>
+        <button class="nav-link" data-route="sign">✒ <span>Sign PDF</span></button>
+        <button class="nav-link" data-route="fill-sign">✍ <span>Fill & Sign</span></button>
+        <button class="nav-link" data-route="esign">☑ <span>Request e-signatures</span></button>
+        <button class="nav-link" data-route="batch-sign">▣ <span>Batch signing</span></button>
+        <button class="nav-link" data-route="stamps">▤ <span>Dated stamps</span></button>
+      </div>
+      <div class="nav-group"><small>PROTECT & AUTOMATE</small>
+        <button class="nav-link" data-route="protect">◇ <span>Protect PDF</span></button>
+        <button class="nav-link" data-route="compress">▱ <span>Compress PDF</span></button>
+        <button class="nav-link" data-route="accessibility">♿ <span>Accessibility</span></button>
+        <button class="nav-link" data-route="preflight">✓ <span>Print production</span></button>
+        <button class="nav-link" data-route="measure">⌖ <span>Measure</span></button>
+        <button class="nav-link" data-route="redact">▰ <span>Redact</span></button>
+        <button class="nav-link" data-route="compare">⇆ <span>Compare files</span></button>
+        <button class="nav-link" data-route="action-wizard">⚙ <span>Action Wizard</span></button>
+        <button class="nav-link" data-route="ai">✧ <span>AI Assistant</span></button>
+        <button class="nav-link" data-route="spaces">▣ <span>PDF Spaces</span></button>
+        <button class="nav-link" data-route="portfolio">▧ <span>PDF Portfolio</span></button>
+      </div>
+    </nav>
+    <div class="sidebar-bottom"><div class="local-pill"><i></i> LOCAL-FIRST PROCESSING</div><button class="nav-link" data-route="settings">⚙ <span>Settings</span></button><button class="nav-link" data-route="help">? <span>Help & support</span></button></div>
+  </aside>
+  <main class="nexus-main">
+    <header class="nexus-topbar"><button id="mobileMenu" class="icon-btn" aria-label="Toggle navigation">☰</button><div class="breadcrumbs"><span>BMN NEXUS</span><b>/</b><strong id="routeTitle">Home</strong></div><div class="topbar-actions"><label class="global-search">⌕ <input id="toolSearch" type="search" placeholder="Search tools and actions"></label><button class="icon-btn" data-route="settings" title="Settings">⚙</button><div class="avatar">BMN</div></div></header>
+    <section id="routeView" class="route-view" aria-live="polite"></section>
+    <input id="nxGlobalFile" type="file" accept="application/pdf,.pdf" hidden>
+    <footer class="nexus-footer">BMN NEXUS · STARVATION <span>Documents stay on this device for local workflows.</span></footer>
+  </main>
+</div>
 <header>
   <div class="brand-lockup">
     <img class="brand-logo" src="assets/bmn-nexus-logo.webp" alt="BMN NEXUS Starvation logo">
@@ -440,8 +497,8 @@ async function waitForLibraries(timeoutMs=10000){
 }
 
 /* ---------- saved signature / initials (browser-local) ---------- */
-const SAVED_SIGNATURE_KEY="nebulaBatchSignerSavedSignature";
-const SAVED_INITIALS_KEY="nebulaBatchSignerSavedInitials";
+const SAVED_SIGNATURE_KEY="bmnNexusSavedSignature";
+const SAVED_INITIALS_KEY="bmnNexusSavedInitials";
 
 function bytesToBase64(bytes){
   let binary="";
@@ -1181,5 +1238,6 @@ window.zoomCanvas=zoomCanvas;window.clearDrawCanvas=clearDrawCanvas;window.saveD
 
 (async function init(){try{wireEvents();toggleSigMode();toggleRuleInputs("sig");toggleRuleInputs("init");toggleDocInputMode();logMessage("--- BMN NEXUS PDF Workspace starting ---");try{await loadBrowserLibraries();}catch(e){logMessage("[LIBRARY LOAD] "+(e.message||e));}const ok=await waitForLibraries();if(ok){state.zip=new window.JSZip();logMessage("PDF libraries loaded successfully.");setStatus("Ready. PDF only — select Single PDF or PDF Batch.");}else setStatus(state.libraryError);}catch(e){state.libraryError=e.message||String(e);logMessage("[STARTUP ERROR] "+state.libraryError);setStatus(state.libraryError);}})();
 </script>
+<script src="js/app-shell.js"></script>
 <footer class="app-footer">BMN NEXUS · STARVATION · Your documents remain in your browser during local PDF operations.</footer>\n</body>
 </html>

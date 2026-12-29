@@ -1,106 +1,86 @@
-# BMN NEXUS — Starvation
+# BMN NEXUS — STARVATION
 
-A browser-based PDF workspace starter built by upgrading the supplied PrivateNebulaBatchScan project.
-
-## Phase 1 included
-
-- Existing PDF preview/navigation, page rotation, signature upload/drawing, initials, placement rules, batch processing, ZIP output and audit text scan retained from the supplied project.
-- BMN NEXUS branding and supplied logo.
-- Dynamic dated status stamp (signer, local date/time, status) applied to every page of the currently selected source PDF.
-- Combine multiple PDFs in selected-file order and download the merged result.
-- Local file processing for these workflows; no application server upload is implemented.
+A browser-based, local-first PDF workspace developed from the supplied PrivateNebulaBatchScan project. It uses the supplied batch-signing engine as a separate destination and provides a separate multi-document PDF editor workspace.
 
 ## Run locally
 
-Because PDF.js uses a worker and browsers restrict some file-origin behaviour, run from a local static server rather than opening `index.html` directly.
+1. Extract the ZIP archive.
+2. Open a terminal in the `BMN-NEXUS` folder.
+3. Run `python -m http.server 8080` (or use another static web server).
+4. Visit `http://localhost:8080`.
 
-```bash
-cd BMN-NEXUS
-python -m http.server 8080
-```
+A local server is recommended because PDF.js worker loading and browser file APIs can behave differently when opening `index.html` directly. The current build loads PDF.js, PDF-Lib and JSZip from public CDNs, so an internet connection is needed on first load. The PDF file contents for the supported local operations are processed in the browser; the CDN libraries themselves are fetched from their hosts.
 
-Open http://localhost:8080.
+## Main application structure
 
-The current starter loads PDF.js, PDF-Lib and JSZip from public CDNs. The PDF data itself is processed in the browser. For an offline/air-gapped deployment, vendor and pin audited library builds locally under `vendor/` and update the script loader.
+- **Home** — application landing page, shortcuts and session recent files.
+- **PDF Editor** — multi-tab document workspace with top toolbar, page thumbnails, central PDF canvas and contextual tools panel.
+- **Batch signing** — existing batch-signing engine, only revealed when the user chooses Batch signing.
+- **Dedicated tools** — separate workspaces for combining, image-to-PDF, page organisation, page export, stamps, signatures, watermarks, headers/footers, Bates numbering, OCR, comparison, form inspection and text-to-HTML export.
 
-## Recommended production modular structure
+## Functional in this build
 
-```text
-bmn-nexus/
-├── index.html
-├── assets/
-│   └── bmn-nexus-logo.webp
-├── css/
-│   ├── tokens.css
-│   ├── layout.css
-│   ├── components.css
-│   └── responsive.css
-├── js/
-│   ├── app.js
-│   ├── core/
-│   │   ├── file-store.js
-│   │   ├── pdf-engine.js
-│   │   └── download.js
-│   ├── viewer/
-│   │   ├── viewer.js
-│   │   ├── thumbnails.js
-│   │   └── tabs.js
-│   ├── signing/
-│   │   ├── signatures.js
-│   │   ├── dated-stamps.js
-│   │   └── batch.js
-│   ├── pages/
-│   │   ├── merge.js
-│   │   ├── split.js
-│   │   └── organize.js
-│   ├── tools/
-│   │   ├── annotations.js
-│   │   ├── forms.js
-│   │   ├── redaction.js
-│   │   ├── ocr.js
-│   │   └── compression.js
-│   └── security/
-│       ├── encryption.js
-│       └── compare.js
-├── vendor/                 # optional self-hosted, pinned libraries
-├── tests/
-│   ├── pdf-fixtures/
-│   └── workflows/
-├── README.md
-└── CHANGELOG.md
-```
+- Open local PDFs in multiple editor tabs.
+- Render pages with PDF.js and show page thumbnails.
+- Navigate pages, zoom in/out, fit width, rotate the viewing canvas, print and download a copy.
+- Merge multiple PDFs in selected order.
+- Create PDFs from PNG/JPEG images.
+- Export a selected PDF page as PNG.
+- Rotate, move, extract and delete pages in a new output copy.
+- Add a visible dynamic date/time stamp with signer and status.
+- Add a typed signature mark, text comment, watermark, header/footer and Bates numbering to a new PDF copy.
+- Run OCR on a rendered page using Tesseract.js (English language model; first use downloads the engine/language data).
+- Inspect AcroForm field names.
+- Compare extracted text between two PDFs (not visual pixel comparison).
+- Export extracted PDF text to HTML.
+- Keep the original PDF unchanged; editing actions download a separate output copy.
 
-## Technology decisions
+## Explicit limitations — not represented as complete
 
-- **PDF.js:** rendering, text extraction, page navigation and thumbnails.
-- **PDF-Lib:** merge, split, page copying, stamping and image/text overlays.
-- **JSZip:** batch output archives.
-- **Tesseract.js:** browser OCR; ship language data locally if offline use is required.
-- **IndexedDB:** larger user presets and working state; avoid storing whole document collections in localStorage.
-- **Web Crypto API:** cryptographic primitives. PDF password protection needs a PDF-spec-compatible encryption library, not Web Crypto alone.
-- **GitHub Pages / Netlify:** static hosting. No backend is required for the Phase 1 local workflows.
+This build is a tested functional foundation, not a full Adobe Acrobat Pro replacement. The following need additional specialised engines, services, or security review before they can be advertised as working:
 
-## Roadmap
+- Full object-level PDF text/image editing with font matching and reflow.
+- Secure PDF password encryption and permission enforcement.
+- Secure redaction that removes underlying text, graphics, and metadata.
+- DOCX/XLSX/PPTX conversion with layout fidelity.
+- Visual side-by-side PDF comparison with change annotations.
+- Full AcroForm designer, field detection, validation and form flattening.
+- Legally binding remote e-signature sending, identity checks, audit trail, reminders and recipient tracking.
+- PDF/UA accessibility remediation and certification.
+- Professional preflight, colour management and print-production tools.
+- True size-optimising compression (current rewrite action is not guaranteed to reduce file size).
+- AI Assistant, AI-generated summaries, grounded citations and PDF Spaces.
+- Full PDF Portfolio package authoring.
 
-### Phase 1 — Core workspace
-Viewer, local file loading, existing batch signing, dated stamps, merge and reliable downloads.
+The interface deliberately displays these as unavailable rather than presenting non-functional buttons as completed features. In particular, do not use a black rectangle overlay as redaction and do not treat a visible typed/drawn signature as a certificate-based digital signature.
 
-### Phase 2 — Document organisation
-Thumbnail rail, multi-tab workspace, drag-to-reorder merge, split/extract, duplicate/delete pages, per-page rotation, autosave working state.
+## Technology
 
-### Phase 3 — Editing and forms
-Text, highlights, notes, drawing, shapes, headers/footers, watermarks, form fill and flatten. Redaction must remove underlying content, not merely paint a black rectangle over it.
+- HTML/CSS/JavaScript ES modules (current integration uses a browser script shell)
+- PDF.js 2.16.105 for viewing and rendering
+- PDF-Lib 1.17.1 for supported PDF modifications and page copying
+- JSZip 3.10.1 retained for the existing batch workflow
+- Tesseract.js 5 for opt-in OCR
+- Browser File APIs and Blob downloads
 
-### Phase 4 — OCR and optimisation
-Tesseract.js OCR, searchable text layer, image-to-PDF, page-to-image export, compression presets and quality controls.
+## Security and privacy notes
 
-### Phase 5 — Security and intelligence
-PDF-standard password encryption, side-by-side comparison, optional AI assistant. Any AI service must be opt-in and clearly disclose when document content leaves the browser.
+Local processing means the selected document bytes are processed by the browser for the operations above. It does not mean the whole app is offline: external libraries and OCR language data are downloaded from CDNs. No AI or remote signing service is configured in this build. For sensitive production use, pin and self-host dependencies, add a restrictive Content Security Policy, audit dependencies, and run independent PDF validation/security tests.
 
-## Important production notes
+## Testing
 
-1. The existing project is a single HTML file. This starter intentionally preserves that proven engine for the first upgrade; the modular tree above is the recommended refactor target.
-2. CDN dependencies require an internet connection. For privacy-sensitive or disconnected environments, self-host pinned dependencies and verify their integrity.
-3. Browser-only processing does not automatically guarantee zero persistence: users' browser cache, downloads, crash recovery and extensions are outside the application's control.
-4. Digital certificate-based signatures (PAdES), legally validated signing, robust redaction, PDF encryption and high-fidelity compression require dedicated implementation and test suites. The visible Phase 1 stamp is an appearance stamp, not a cryptographic digital signature.
-5. Benchmark the stated 200 PDFs/minute on representative documents and hardware before publishing a performance claim.
+The JavaScript application shell passes `node --check`. Manual PDF regression testing is still required with representative PDFs (large files, scanned PDFs, encrypted PDFs, malformed files, forms, annotations, embedded fonts and mixed page sizes) and with independent readers such as Adobe Acrobat and PDFium-based viewers. Do not treat a generated file as production-ready until it has been reopened and validated in an independent PDF reader.
+
+## Signing workflows
+
+BMN NEXUS exposes three separate signing destinations:
+
+- **Sign PDF** — draw a signature with mouse/touch/stylus, type a name, or upload a PNG/JPEG signature image; select a page and placement preset; download a new PDF copy. This adds a visible signature mark and is not a certificate-based digital signature.
+- **Fill & Sign** — a separate lightweight workflow for placing typed signature marks on a selected page or all pages. It is not yet a complete form-field authoring tool.
+- **Batch Signing** — the existing bulk workflow remains isolated and is shown only when Batch Signing is selected.
+
+The Sign PDF action is available in the main navigation, All Tools, the editor quick toolbar, and the editor right-hand Tools panel.
+
+## Validation status
+
+The Sign PDF update has passed JavaScript syntax validation and static checks for route registration, navigation, toolbar visibility and duplicate IDs. A complete browser/device regression suite using a range of real PDFs is still required before production release. Do not treat visible marks as certificate-based signatures or use the visual Redact placeholder to remove confidential content.
